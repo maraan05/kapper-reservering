@@ -26,6 +26,7 @@ import {
   formatDateHeading,
   formatFullDateTime,
   formatTimeRange,
+  getLocalDateKey,
   groupSlotsByDate,
   normalizeWhatsAppUrl,
 } from '../lib/dates';
@@ -159,6 +160,10 @@ export function AdminPage() {
   }, [slots, timeframe, statusFilter, nowMs]);
 
   const grouped = useMemo(() => groupSlotsByDate(filteredSlots), [filteredSlots]);
+  const existingDateKeys = useMemo(
+    () => new Set(slots.map((s) => getLocalDateKey(s.start_time))),
+    [slots]
+  );
   const sortedDateKeys = useMemo(() => {
     const keys = Array.from(grouped.keys());
     return timeframe === 'past' ? keys.reverse() : keys;
@@ -581,6 +586,7 @@ export function AdminPage() {
         open={showAddSheet}
         onClose={() => setShowAddSheet(false)}
         onSaved={() => void loadSlots()}
+        existingDateKeys={existingDateKeys}
       />
 
       <ConfirmDialog

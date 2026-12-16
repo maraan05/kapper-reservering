@@ -3,29 +3,35 @@ import { Plus, Sparkles, Trash2, X } from 'lucide-react';
 import type { NewTimeslotInput } from '../types/booking';
 import { addTimeslots } from '../lib/api';
 import {
-  addDaysToDateKey,
   buildIsoFromDateAndTime,
   formatMinutesToHHMM,
   generateRangeSlots,
-  getTodayDateInput,
   hasClientSideOverlap,
   parseHHMM,
   type TimeRow,
 } from '../lib/dates';
 import { useI18n } from '../lib/i18n';
+import { MultiDateCalendar } from './MultiDateCalendar';
+import { TimePicker } from './TimePicker';
 
 interface AddTimeslotsSheetProps {
   open: boolean;
   onClose: () => void;
   onSaved: () => void;
+  existingDateKeys?: ReadonlySet<string>;
 }
 
 const DURATION_PRESETS = [30, 45, 60, 90];
 const BREAK_PRESETS = [0, 5, 10, 15];
 
-export function AddTimeslotsSheet({ open, onClose, onSaved }: AddTimeslotsSheetProps) {
+export function AddTimeslotsSheet({
+  open,
+  onClose,
+  onSaved,
+  existingDateKeys,
+}: AddTimeslotsSheetProps) {
   const { t } = useI18n();
-  const [dates, setDates] = useState<string[]>(() => [addDaysToDateKey(getTodayDateInput(), 1)]);
+  const [dates, setDates] = useState<string[]>([]);
   const [rows, setRows] = useState<TimeRow[]>([
     { id: 'row-1', start: '19:00', end: '20:00' },
     { id: 'row-2', start: '20:00', end: '20:45' },
@@ -55,17 +61,14 @@ export function AddTimeslotsSheet({ open, onClose, onSaved }: AddTimeslotsSheetP
   const uniqueDates = Array.from(new Set(dates.filter(Boolean)));
   const totalSlots = uniqueDates.length * rows.length;
 
-  function handleAddDate() {
-    const last = dates[dates.length - 1] || getTodayDateInput();
-    setDates((prev) => [...prev, addDaysToDateKey(last, 1)]);
-  }
-
-  function handleUpdateDate(index: number, value: string) {
-    setDates((prev) => prev.map((d, i) => (i === index ? value : d)));
-  }
-
-  function handleRemoveDate(index: number) {
-    setDates((prev) => prev.filter((_, i) => i !== index));
+  function handleRangeFromChange(nextFrom: string) {
+    setRangeFrom(nextFrom);
+    const fromMin = parseHHMM(nextFrom);
+    const toMin = parseHHMM(rangeTo);
+    if (fromMin !== null && (toMin === null || toMin <= fromMin)) {
+      const bumped = Math.min(fromMin + 180, 23 * 60 + 45);
+      setRangeTo(formatMinutesToHHMM(bumped));
+    }
   }
 
   function handleAddRow() {
@@ -73,10 +76,15 @@ export function AddTimeslotsSheet({ open, onClose, onSaved }: AddTimeslotsSheetP
     let nextStart = '19:00';
     let nextEnd = '19:45';
     if (last) {
+      const prevStart = parseHHMM(last.start);
       const prevEnd = parseHHMM(last.end);
-      if (prevEnd !== null && prevEnd + 45 <= 23 * 60 + 59) {
+      const inheritedDuration =
+        prevStart !== null && prevEnd !== null && prevEnd > prevStart
+          ? Math.min(prevEnd - prevStart, 240)
+          : 45;
+      if (prevEnd !== null && prevEnd + inheritedDuration <= 23 * 60 + 59) {
         nextStart = formatMinutesToHHMM(prevEnd);
-        nextEnd = formatMinutesToHHMM(prevEnd + 45);
+        nextEnd = formatMinutesToHHMM(prevEnd + inheritedDuration);
       }
     }
     setRows((prev) => [
@@ -86,7 +94,27 @@ export function AddTimeslotsSheet({ open, onClose, onSaved }: AddTimeslotsSheetP
   }
 
   function handleUpdateRow(id: string, field: 'start' | 'end', value: string) {
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, [field]: value } : r)));
+    setRows((prev) =>
+      prev.map((r) => {
+        if (r.id !== id) return r;
+        if (field === 'end') {
+          return { ...r, end: value };
+        }
+        // Auto-shift End time to preserve the row's current duration when Start changes
+        const oldStartMin = parseHHMM(r.start);
+        const oldEndMin = parseHHMM(r.end);
+        const newStartMin = parseHHMM(value);
+        const preservedDuration =
+          oldStartMin !== null && oldEndMin !== null && oldEndMin > oldStartMin
+            ? Math.min(oldEndMin - oldStartMin, 240)
+            : 45;
+        if (newStartMin !== null) {
+          const shiftedEnd = Math.min(newStartMin + preservedDuration, 23 * 60 + 59);
+          return { ...r, start: value, end: formatMinutesToHHMM(shiftedEnd) };
+        }
+        return { ...r, start: value };
+      })
+    );
   }
 
   function handleRemoveRow(id: string) {
@@ -144,6 +172,7 @@ export function AddTimeslotsSheet({ open, onClose, onSaved }: AddTimeslotsSheetP
     setSaving(true);
     try {
       await addTimeslots(payload);
+      setDates([]);
       onSaved();
       onClose();
     } catch (err) {
@@ -170,7 +199,7 @@ export function AddTimeslotsSheet({ open, onClose, onSaved }: AddTimeslotsSheetP
       }}
     >
       <div
-        className="animate-sheet-up max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl p-6 sm:rounded-3xl"
+        className="animate-sheet-up max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl p-6 sm:rounded-3xl"
         style={{
           backgroundColor: 'var(--bg)',
           border: '1px solid var(--border-strong)',
@@ -200,7 +229,7 @@ export function AddTimeslotsSheet({ open, onClose, onSaved }: AddTimeslotsSheetP
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Section 1: Multi-date selector */}
+          {/* Section 1: Multi-date inline calendar picker */}
           <div>
             <label
               className="mb-2 block text-xs font-medium"
@@ -208,51 +237,11 @@ export function AddTimeslotsSheet({ open, onClose, onSaved }: AddTimeslotsSheetP
             >
               {t.admin.datesLabel}
             </label>
-            <div className="space-y-2">
-              {dates.map((dateVal, index) => (
-                <div key={`${index}-${dateVal}`} className="flex items-center gap-2">
-                  <input
-                    type="date"
-                    required
-                    value={dateVal}
-                    onChange={(e) => handleUpdateDate(index, e.target.value)}
-                    className="tabular-nums min-h-[44px] flex-1 rounded-xl px-3.5 text-sm"
-                    style={{
-                      backgroundColor: 'var(--bg-secondary)',
-                      color: 'var(--text-primary)',
-                      border: '1px solid var(--border)',
-                    }}
-                  />
-                  {dates.length > 1 ? (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveDate(index)}
-                      aria-label={t.admin.deleteSlot}
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-                      style={{
-                        backgroundColor: 'var(--bg-secondary)',
-                        color: 'var(--text-secondary)',
-                        border: '1px solid var(--border)',
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  ) : null}
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={handleAddDate}
-              className="mt-2.5 inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium"
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                color: 'var(--accent)',
-              }}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>{t.admin.addAnotherDate}</span>
-            </button>
+            <MultiDateCalendar
+              selectedDates={dates}
+              onChange={setDates}
+              existingDateKeys={existingDateKeys}
+            />
           </div>
 
           {/* Section 2: Optional Quick-fill range generator */}
@@ -270,7 +259,7 @@ export function AddTimeslotsSheet({ open, onClose, onSaved }: AddTimeslotsSheetP
               style={{ color: 'var(--text-primary)' }}
             >
               <span className="inline-flex items-center gap-2">
-                <Sparkles className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                <Sparkles className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
                 <span>{t.admin.quickFillTitle}</span>
               </span>
               <span className="text-xs" style={{ color: 'var(--accent)' }}>
@@ -282,41 +271,32 @@ export function AddTimeslotsSheet({ open, onClose, onSaved }: AddTimeslotsSheetP
               <div className="mt-4 space-y-3.5">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label
+                    <span
                       className="mb-1 block text-xs"
                       style={{ color: 'var(--text-secondary)' }}
                     >
                       {t.admin.quickFillFrom}
-                    </label>
-                    <input
-                      type="time"
+                    </span>
+                    <TimePicker
                       value={rangeFrom}
-                      onChange={(e) => setRangeFrom(e.target.value)}
-                      className="tabular-nums min-h-[42px] w-full rounded-xl px-3 text-sm"
-                      style={{
-                        backgroundColor: 'var(--bg)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--border)',
-                      }}
+                      onChange={handleRangeFromChange}
+                      ariaLabel={t.admin.quickFillFrom}
+                      surface="primary"
                     />
                   </div>
                   <div>
-                    <label
+                    <span
                       className="mb-1 block text-xs"
                       style={{ color: 'var(--text-secondary)' }}
                     >
                       {t.admin.quickFillTo}
-                    </label>
-                    <input
-                      type="time"
+                    </span>
+                    <TimePicker
                       value={rangeTo}
-                      onChange={(e) => setRangeTo(e.target.value)}
-                      className="tabular-nums min-h-[42px] w-full rounded-xl px-3 text-sm"
-                      style={{
-                        backgroundColor: 'var(--bg)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--border)',
-                      }}
+                      onChange={setRangeTo}
+                      minTime={rangeFrom}
+                      ariaLabel={t.admin.quickFillTo}
+                      surface="primary"
                     />
                   </div>
                 </div>
@@ -401,34 +381,19 @@ export function AddTimeslotsSheet({ open, onClose, onSaved }: AddTimeslotsSheetP
                 const diff = s !== null && en !== null && en > s ? en - s : null;
                 return (
                   <div key={row.id} className="flex items-center gap-2">
-                    <input
-                      type="time"
-                      required
-                      aria-label={t.admin.startLabel}
+                    <TimePicker
                       value={row.start}
-                      onChange={(e) => handleUpdateRow(row.id, 'start', e.target.value)}
-                      className="tabular-nums min-h-[44px] flex-1 rounded-xl px-3 text-sm"
-                      style={{
-                        backgroundColor: 'var(--bg-secondary)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--border)',
-                      }}
+                      onChange={(val) => handleUpdateRow(row.id, 'start', val)}
+                      ariaLabel={t.admin.startLabel}
                     />
                     <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                       –
                     </span>
-                    <input
-                      type="time"
-                      required
-                      aria-label={t.admin.endLabel}
+                    <TimePicker
                       value={row.end}
-                      onChange={(e) => handleUpdateRow(row.id, 'end', e.target.value)}
-                      className="tabular-nums min-h-[44px] flex-1 rounded-xl px-3 text-sm"
-                      style={{
-                        backgroundColor: 'var(--bg-secondary)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--border)',
-                      }}
+                      onChange={(val) => handleUpdateRow(row.id, 'end', val)}
+                      minTime={row.start}
+                      ariaLabel={t.admin.endLabel}
                     />
                     <span
                       className="tabular-nums hidden w-12 text-right text-xs sm:inline"

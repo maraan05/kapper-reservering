@@ -216,9 +216,6 @@ export function BookingSheet({
                 border: '1px solid var(--border)',
               }}
             />
-            <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-              {t.booking.phoneHint}
-            </p>
           </div>
 
           <div>

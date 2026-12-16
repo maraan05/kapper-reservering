@@ -43,7 +43,6 @@ interface Translations {
     firstName: string;
     lastName: string;
     phone: string;
-    phoneHint: string;
     note: string;
     noteOptional: string;
     notePlaceholder: string;
@@ -97,7 +96,12 @@ interface Translations {
     confirmDeleteAction: string;
     addSheetTitle: string;
     datesLabel: string;
-    addAnotherDate: string;
+    todayShortcut: string;
+    tomorrowShortcut: string;
+    clearDates: string;
+    prevMonth: string;
+    nextMonth: string;
+    existingSlotsHint: string;
     quickFillTitle: string;
     quickFillFrom: string;
     quickFillTo: string;
@@ -151,7 +155,7 @@ const nl: Translations = {
   booking: {
     pageTitle: 'Kies een moment',
     backToBackTip:
-      'Tip van Andrea: kies als het kan een timeslot direct voor of na een al bezette afspraak.',
+      'Vraagje van Andrea: kies bij voorkeur een timeslot direct voor of na een al bezette afspraak.',
     loading: 'Beschikbare tijden laden...',
     emptyTitle: 'Nog geen vrije tijden',
     emptyDescription:
@@ -165,10 +169,9 @@ const nl: Translations = {
     firstName: 'Voornaam',
     lastName: 'Achternaam',
     phone: 'Telefoonnummer',
-    phoneHint: 'Alleen zichtbaar voor Andrea, mocht er iets veranderen.',
     note: 'Opmerking',
     noteOptional: 'optioneel',
-    notePlaceholder: 'Bijvoorbeeld baard bijwerken of een bijzondere wens',
+    notePlaceholder: 'Vragen of een bijzondere wens?',
     confirmBooking: 'Afspraak vastleggen',
     bookingInProgress: 'Bezig met vastleggen...',
     cancel: 'Annuleren',
@@ -195,7 +198,7 @@ const nl: Translations = {
     signingIn: 'Bezig met inloggen...',
     loginError: 'E-mailadres of wachtwoord klopt niet.',
     demoLoginHint: 'Demo-modus actief: vul een willekeurig e-mailadres en wachtwoord in om te testen.',
-    dashboardTitle: 'Agenda van Andrea',
+    dashboardTitle: "Andrea's Agenda",
     addSlots: 'Timeslots toevoegen',
     signOut: 'Uitloggen',
     summaryUpcoming: (open, booked) =>
@@ -206,7 +209,7 @@ const nl: Translations = {
     statusAll: 'Alle',
     statusBooked: 'Gereserveerd',
     statusOpen: 'Vrij',
-    emptyAgenda: 'Geen timeslots gevonden voor dit filter.',
+    emptyAgenda: 'Geen timeslots gevonden.',
     freeSlot: 'Vrijmaken',
     deleteSlot: 'Verwijderen',
     callClient: 'Bel',
@@ -223,8 +226,13 @@ const nl: Translations = {
     confirmDeleteAction: 'Verwijderen',
     addSheetTitle: 'Timeslots toevoegen',
     datesLabel: 'Datums',
-    addAnotherDate: 'Nog een datum',
-    quickFillTitle: 'Snel vullen vanuit tijdsblok',
+    todayShortcut: 'Vandaag',
+    tomorrowShortcut: 'Morgen',
+    clearDates: 'Wis selectie',
+    prevMonth: 'Vorige maand',
+    nextMonth: 'Volgende maand',
+    existingSlotsHint: 'Bevat al timeslots',
+    quickFillTitle: 'Snel meerdere timeslots toevoegen',
     quickFillFrom: 'Van',
     quickFillTo: 'Tot',
     quickFillDuration: 'Duur per afspraak',
@@ -235,7 +243,11 @@ const nl: Translations = {
     endLabel: 'Eind',
     addAnotherSlot: 'Nog een timeslot',
     saveSlots: (count) =>
-      count === 1 ? 'Opslaan (1 timeslot)' : `Opslaan (${count} timeslots)`,
+      count === 0
+        ? 'Opslaan'
+        : count === 1
+          ? 'Opslaan (1 timeslot)'
+          : `Opslaan (${count} timeslots)`,
     saving: 'Bezig met opslaan...',
     errInvalidRange: 'Controleer de tijden: eindtijd moet na starttijd liggen (max 4 uur).',
     errOverlapInForm: 'Twee ingevulde timeslots overlappen met elkaar.',
@@ -278,7 +290,7 @@ const en: Translations = {
   booking: {
     pageTitle: 'Choose a time',
     backToBackTip:
-      'Tip from Andrea: if you can, pick a timeslot right before or after an existing booking.',
+      'Quick request from Andrea: please try to pick a timeslot right before or after an existing booking.',
     loading: 'Loading available times...',
     emptyTitle: 'No open times yet',
     emptyDescription:
@@ -292,10 +304,9 @@ const en: Translations = {
     firstName: 'First name',
     lastName: 'Last name',
     phone: 'Phone number',
-    phoneHint: 'Only visible to Andrea in case anything changes.',
     note: 'Note',
     noteOptional: 'optional',
-    notePlaceholder: 'For example beard trim or a specific request',
+    notePlaceholder: 'Questions or a special request?',
     confirmBooking: 'Confirm booking',
     bookingInProgress: 'Confirming...',
     cancel: 'Cancel',
@@ -322,7 +333,7 @@ const en: Translations = {
     signingIn: 'Signing in...',
     loginError: 'Incorrect email or password.',
     demoLoginHint: 'Demo mode active: enter any email and password to preview the dashboard.',
-    dashboardTitle: 'Andrea’s schedule',
+    dashboardTitle: "Andrea's Agenda",
     addSlots: 'Add timeslots',
     signOut: 'Sign out',
     summaryUpcoming: (open, booked) =>
@@ -333,7 +344,7 @@ const en: Translations = {
     statusAll: 'All',
     statusBooked: 'Booked',
     statusOpen: 'Open',
-    emptyAgenda: 'No timeslots match this filter.',
+    emptyAgenda: 'No timeslots found.',
     freeSlot: 'Free up',
     deleteSlot: 'Delete',
     callClient: 'Call',
@@ -350,8 +361,13 @@ const en: Translations = {
     confirmDeleteAction: 'Delete',
     addSheetTitle: 'Add timeslots',
     datesLabel: 'Dates',
-    addAnotherDate: 'Add another date',
-    quickFillTitle: 'Quick-fill from time range',
+    todayShortcut: 'Today',
+    tomorrowShortcut: 'Tomorrow',
+    clearDates: 'Clear',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    existingSlotsHint: 'Already has timeslots',
+    quickFillTitle: 'Quickly add multiple timeslots',
     quickFillFrom: 'From',
     quickFillTo: 'To',
     quickFillDuration: 'Timeslot duration',
@@ -362,7 +378,11 @@ const en: Translations = {
     endLabel: 'End',
     addAnotherSlot: 'Add another timeslot',
     saveSlots: (count) =>
-      count === 1 ? 'Save (1 timeslot)' : `Save (${count} timeslots)`,
+      count === 0
+        ? 'Save'
+        : count === 1
+          ? 'Save (1 timeslot)'
+          : `Save (${count} timeslots)`,
     saving: 'Saving...',
     errInvalidRange: 'Check your times: end time must be after start time (max 4 hours).',
     errOverlapInForm: 'Two entered timeslots overlap each other.',
