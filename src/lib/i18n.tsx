@@ -137,7 +137,7 @@ const nl: Translations = {
   landing: {
     heroTitle: "Strak geknipt in Andrea's studio.",
     heroSubtitle:
-      'Plan in 30 seconden een afspraak. Kies een datum en tijd - geen account nodig.',
+      'Plan in 30 seconden jouw knipbeurt. Geen account nodig: kies gelijk een datum en tijd.',
     heroCta: 'Afspraak maken',
     galleryHeading: 'Recent werk',
     gallerySubtitle: 'Een indruk van recente knipbeurten. Tik op een foto om te vergroten.',
@@ -157,9 +157,9 @@ const nl: Translations = {
     backToBackTip:
       'Vraagje van Andrea: kies bij voorkeur een timeslot direct voor of na een al bezette afspraak.',
     loading: 'Beschikbare tijden laden...',
-    emptyTitle: 'Nog geen vrije tijden',
+    emptyTitle: 'Geen timeslots gevonden.',
     emptyDescription:
-      'Andrea heeft op dit moment nog geen nieuwe timeslots opengezet. Kijk binnenkort nog eens.',
+      'Andrea heeft op dit moment geen nieuwe timeslots opengezet. Kijk binnenkort nog eens, of neem contact met hem op.',
     available: 'Beschikbaar',
     booked: 'Bezet',
     openCount: (count) => (count === 1 ? '1 timeslot vrij' : `${count} timeslots vrij`),
@@ -272,7 +272,7 @@ const en: Translations = {
   landing: {
     heroTitle: "Sharp cuts in Andrea's studio.",
     heroSubtitle:
-      'Book an appointment in 30 seconds. Pick a date and time - no account needed.',
+      'Book your haircut in 30 seconds. No account needed: pick a date and time right away.',
     heroCta: 'Book an appointment',
     galleryHeading: 'Recent work',
     gallerySubtitle: 'A look at recent cuts. Tap any photo to view larger.',
@@ -292,9 +292,9 @@ const en: Translations = {
     backToBackTip:
       'Quick request from Andrea: please try to pick a timeslot right before or after an existing booking.',
     loading: 'Loading available times...',
-    emptyTitle: 'No open times yet',
+    emptyTitle: 'No timeslots found.',
     emptyDescription:
-      'Andrea hasn’t opened new timeslots yet. Check back soon.',
+      'Andrea hasn’t opened any new timeslots right now. Check back soon, or get in touch with him.',
     available: 'Available',
     booked: 'Booked',
     openCount: (count) => (count === 1 ? '1 timeslot open' : `${count} timeslots open`),
