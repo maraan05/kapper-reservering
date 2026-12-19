@@ -19,6 +19,12 @@ interface WebhookPayload {
   old_record: ReservationRecord | null;
 }
 
+interface PushoverResponse {
+  status?: number;
+  request?: string;
+  errors?: string[];
+}
+
 function timingSafeEqual(a: string, b: string): boolean {
   const encoder = new TextEncoder();
   const aBytes = encoder.encode(a);
@@ -116,13 +122,19 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const ntfyTopic = Deno.env.get('NTFY_TOPIC')?.trim();
-  if (!ntfyTopic) {
-    console.warn('NTFY_TOPIC secret is not configured; skipping push notification.');
-    return new Response(JSON.stringify({ ok: true, skipped: 'NTFY_TOPIC not set' }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
+  const pushoverToken = Deno.env.get('PUSHOVER_APP_TOKEN')?.trim();
+  const pushoverUser = Deno.env.get('PUSHOVER_USER_KEY')?.trim();
+  if (!pushoverToken || !pushoverUser) {
+    console.warn(
+      'PUSHOVER_APP_TOKEN or PUSHOVER_USER_KEY secret is not configured; skipping push notification.'
+    );
+    return new Response(
+      JSON.stringify({ ok: true, skipped: 'Pushover secrets not configured' }),
+      {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
   }
 
   const record = payload.record;
@@ -151,38 +163,65 @@ Deno.serve(async (req: Request) => {
     lines.push(`Opmerking: ${record.note.trim()}`);
   }
 
-  const headers: Record<string, string> = {
-    Title: `Nieuwe afspraak: ${slotLabel}`,
-    Priority: 'high',
-    Tags: 'scissors',
-  };
+  const body = new URLSearchParams({
+    token: pushoverToken,
+    user: pushoverUser,
+    title: `Nieuwe afspraak: ${slotLabel}`.slice(0, 250),
+    message: lines.join('\n').slice(0, 1024),
+    // Normal priority (0) delivers with sound & banner while still respecting Pushover Quiet Hours
+    priority: '0',
+  });
 
   const adminUrl = Deno.env.get('APP_ADMIN_URL')?.trim();
   if (adminUrl) {
-    headers.Click = adminUrl;
+    body.set('url', adminUrl.slice(0, 512));
+    body.set('url_title', "Open Andrea's Agenda");
   }
 
-  const ntfyToken = Deno.env.get('NTFY_TOKEN')?.trim();
-  if (ntfyToken) {
-    headers.Authorization = `Bearer ${ntfyToken}`;
+  const createdMs = Date.parse(record.created_at);
+  if (!Number.isNaN(createdMs)) {
+    body.set('timestamp', String(Math.floor(createdMs / 1000)));
   }
 
-  const ntfyRes = await fetch(`https://ntfy.sh/${encodeURIComponent(ntfyTopic)}`, {
-    method: 'POST',
-    headers,
-    body: lines.join('\n'),
-  });
-
-  if (!ntfyRes.ok) {
-    const errorText = await ntfyRes.text();
-    console.error('ntfy delivery failed:', ntfyRes.status, errorText);
-    return new Response(JSON.stringify({ error: 'ntfy delivery failed' }), {
+  let pushoverRes: Response;
+  try {
+    pushoverRes = await fetch('https://api.pushover.net/1/messages.json', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: body.toString(),
+      signal: AbortSignal.timeout(4500),
+    });
+  } catch (err) {
+    console.error('Pushover request failed:', err instanceof Error ? err.message : String(err));
+    return new Response(JSON.stringify({ error: 'Pushover request failed' }), {
       status: 502,
       headers: { 'Content-Type': 'application/json' },
     });
   }
 
-  return new Response(JSON.stringify({ ok: true }), {
+  let resJson: PushoverResponse | null = null;
+  try {
+    resJson = (await pushoverRes.json()) as PushoverResponse;
+  } catch {
+    // Non-JSON response handled below
+  }
+
+  if (!pushoverRes.ok || resJson?.status !== 1) {
+    console.error(
+      'Pushover delivery failed:',
+      pushoverRes.status,
+      resJson ? JSON.stringify(resJson) : 'non-JSON response'
+    );
+    return new Response(JSON.stringify({ error: 'Pushover delivery failed' }), {
+      status: 502,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  console.info('Pushover notification delivered:', resJson.request ?? 'ok');
+  return new Response(JSON.stringify({ ok: true, request: resJson.request }), {
     status: 200,
     headers: { 'Content-Type': 'application/json' },
   });
