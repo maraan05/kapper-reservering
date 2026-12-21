@@ -88,19 +88,7 @@ export function Navbar() {
             >
               {t.nav.bookNow}
             </Link>
-          ) : (
-            <Link
-              to="/"
-              className="inline-flex min-h-[36px] items-center rounded-full px-3.5 text-xs font-medium transition-colors sm:text-[13px]"
-              style={{
-                backgroundColor: 'var(--bg-secondary)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--border)',
-              }}
-            >
-              {t.nav.home}
-            </Link>
-          )}
+          ) : null}
         </nav>
       </div>
     </header>

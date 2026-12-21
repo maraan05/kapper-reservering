@@ -6,7 +6,6 @@ interface Translations {
   brand: string;
   nav: {
     bookNow: string;
-    home: string;
     switchToLight: string;
     switchToDark: string;
     languageLabel: string;
@@ -129,7 +128,6 @@ const nl: Translations = {
   brand: "Andrea's Barbershop",
   nav: {
     bookNow: 'Afspraak maken',
-    home: 'Overzicht',
     switchToLight: 'Schakel naar lichte modus',
     switchToDark: 'Schakel naar donkere modus',
     languageLabel: 'Taal kiezen',
@@ -264,7 +262,6 @@ const en: Translations = {
   brand: "Andrea's Barbershop",
   nav: {
     bookNow: 'Book now',
-    home: 'Home',
     switchToLight: 'Switch to light mode',
     switchToDark: 'Switch to dark mode',
     languageLabel: 'Select language',
