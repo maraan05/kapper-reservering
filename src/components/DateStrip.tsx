@@ -1,3 +1,4 @@
+import { Lock } from 'lucide-react';
 import { formatDateStripDay } from '../lib/dates';
 import { useI18n } from '../lib/i18n';
 
@@ -14,7 +15,7 @@ interface DateStripProps {
 }
 
 export function DateStrip({ items, selectedDate, onSelect }: DateStripProps) {
-  const { lang } = useI18n();
+  const { lang, t } = useI18n();
 
   return (
     <div
@@ -24,8 +25,10 @@ export function DateStrip({ items, selectedDate, onSelect }: DateStripProps) {
     >
       {items.map((item) => {
         const { weekday, dayNumber, month } = formatDateStripDay(item.dateKey, lang);
-        const isSelected = item.dateKey === selectedDate;
         const hasOpen = item.openCount > 0;
+        const isSelected = item.dateKey === selectedDate;
+        const isActiveOpen = isSelected && hasOpen;
+        const isSelectedBooked = isSelected && !hasOpen;
 
         return (
           <button
@@ -34,45 +37,76 @@ export function DateStrip({ items, selectedDate, onSelect }: DateStripProps) {
             role="tab"
             aria-selected={isSelected}
             onClick={() => onSelect(item.dateKey)}
-            className="flex min-h-[78px] w-[68px] shrink-0 snap-start flex-col items-center justify-center rounded-2xl px-2 py-2.5 transition-colors"
+            className={`group flex min-h-[92px] w-[82px] shrink-0 snap-start flex-col items-center justify-center rounded-2xl px-1.5 py-2.5 transition-all ${
+              hasOpen ? '' : isSelectedBooked ? 'opacity-90' : 'opacity-60 hover:opacity-80'
+            }`}
             style={{
-              backgroundColor: isSelected ? 'var(--accent)' : 'var(--bg-secondary)',
-              color: isSelected ? '#ffffff' : 'var(--text-primary)',
-              border: isSelected ? '1px solid var(--accent)' : '1px solid var(--border)',
+              backgroundColor: isActiveOpen
+                ? 'var(--accent)'
+                : hasOpen
+                  ? 'var(--bg)'
+                  : 'var(--bg-secondary)',
+              color: isActiveOpen
+                ? '#ffffff'
+                : hasOpen
+                  ? 'var(--text-primary)'
+                  : 'var(--text-secondary)',
+              border: isActiveOpen
+                ? '1px solid var(--accent)'
+                : hasOpen
+                  ? '1px solid var(--border-strong)'
+                  : isSelectedBooked
+                    ? '1px solid var(--text-secondary)'
+                    : '1px solid var(--border)',
+              boxShadow: isSelectedBooked ? '0 0 0 1px var(--text-secondary)' : undefined,
             }}
           >
             <span
               className="text-[11px] font-medium"
               style={{
-                color: isSelected ? 'rgba(255,255,255,0.85)' : 'var(--text-secondary)',
+                color: isActiveOpen ? 'rgba(255,255,255,0.85)' : 'var(--text-secondary)',
               }}
             >
               {weekday}
             </span>
-            <span className="tabular-nums mt-0.5 text-xl font-semibold leading-tight">
+            <span
+              className={`tabular-nums mt-0.5 text-xl leading-tight transition-colors ${
+                hasOpen ? 'font-semibold' : 'font-medium line-through'
+              } ${hasOpen && !isActiveOpen ? 'group-hover:text-[var(--accent)]' : ''}`}
+            >
               {dayNumber}
             </span>
             <span
               className="text-[11px]"
               style={{
-                color: isSelected ? 'rgba(255,255,255,0.82)' : 'var(--text-secondary)',
+                color: isActiveOpen ? 'rgba(255,255,255,0.82)' : 'var(--text-secondary)',
               }}
             >
               {month}
             </span>
-            <span
-              className="mt-1.5 h-1.5 w-1.5 rounded-full"
-              style={{
-                backgroundColor: isSelected
-                  ? hasOpen
-                    ? '#ffffff'
-                    : 'rgba(255,255,255,0.45)'
-                  : hasOpen
-                    ? 'var(--accent)'
-                    : 'var(--border-strong)',
-              }}
-              aria-hidden="true"
-            />
+            <span className="mt-1.5 flex h-[18px] items-center justify-center">
+              {hasOpen ? (
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{
+                    backgroundColor: isActiveOpen ? '#ffffff' : 'var(--accent)',
+                  }}
+                  aria-hidden="true"
+                />
+              ) : (
+                <span
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium leading-none"
+                  style={{
+                    backgroundColor: 'var(--bg)',
+                    color: 'var(--text-secondary)',
+                    border: '1px solid var(--border)',
+                  }}
+                >
+                  <Lock className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                  <span>{t.booking.booked}</span>
+                </span>
+              )}
+            </span>
           </button>
         );
       })}

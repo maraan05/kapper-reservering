@@ -130,7 +130,7 @@ export function BookingPage() {
                   {[0, 1, 2, 3].map((i) => (
                     <div
                       key={i}
-                      className="h-[78px] w-[68px] shrink-0 animate-pulse rounded-2xl"
+                      className="h-[92px] w-[82px] shrink-0 animate-pulse rounded-2xl"
                       style={{ backgroundColor: 'var(--bg-secondary)' }}
                     />
                   ))}
