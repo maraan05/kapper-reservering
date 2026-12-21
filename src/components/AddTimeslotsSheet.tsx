@@ -32,10 +32,7 @@ export function AddTimeslotsSheet({
 }: AddTimeslotsSheetProps) {
   const { t } = useI18n();
   const [dates, setDates] = useState<string[]>([]);
-  const [rows, setRows] = useState<TimeRow[]>([
-    { id: 'row-1', start: '19:00', end: '20:00' },
-    { id: 'row-2', start: '20:00', end: '20:45' },
-  ]);
+  const [rows, setRows] = useState<TimeRow[]>([]);
 
   const [showQuickFill, setShowQuickFill] = useState(false);
   const [rangeFrom, setRangeFrom] = useState('12:00');
@@ -48,7 +45,14 @@ export function AddTimeslotsSheet({
 
   useEffect(() => {
     if (!open) return;
+    setDates([]);
+    setRows([]);
+    setShowQuickFill(false);
     setErrorMsg(null);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape' && !saving) onClose();
     }
@@ -374,34 +378,34 @@ export function AddTimeslotsSheet({
             >
               {t.admin.slotsLabel}
             </label>
-            <div className="space-y-2.5">
-              {rows.map((row) => {
-                const s = parseHHMM(row.start);
-                const en = parseHHMM(row.end);
-                const diff = s !== null && en !== null && en > s ? en - s : null;
-                return (
-                  <div key={row.id} className="flex items-center gap-2">
-                    <TimePicker
-                      value={row.start}
-                      onChange={(val) => handleUpdateRow(row.id, 'start', val)}
-                      ariaLabel={t.admin.startLabel}
-                    />
-                    <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                      –
-                    </span>
-                    <TimePicker
-                      value={row.end}
-                      onChange={(val) => handleUpdateRow(row.id, 'end', val)}
-                      minTime={row.start}
-                      ariaLabel={t.admin.endLabel}
-                    />
-                    <span
-                      className="tabular-nums hidden w-12 text-right text-xs sm:inline"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      {diff ? `${diff}m` : ''}
-                    </span>
-                    {rows.length > 1 ? (
+            {rows.length > 0 ? (
+              <div className="space-y-2.5">
+                {rows.map((row) => {
+                  const s = parseHHMM(row.start);
+                  const en = parseHHMM(row.end);
+                  const diff = s !== null && en !== null && en > s ? en - s : null;
+                  return (
+                    <div key={row.id} className="flex items-center gap-2">
+                      <TimePicker
+                        value={row.start}
+                        onChange={(val) => handleUpdateRow(row.id, 'start', val)}
+                        ariaLabel={t.admin.startLabel}
+                      />
+                      <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                        –
+                      </span>
+                      <TimePicker
+                        value={row.end}
+                        onChange={(val) => handleUpdateRow(row.id, 'end', val)}
+                        minTime={row.start}
+                        ariaLabel={t.admin.endLabel}
+                      />
+                      <span
+                        className="tabular-nums hidden w-12 text-right text-xs sm:inline"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {diff ? `${diff}m` : ''}
+                      </span>
                       <button
                         type="button"
                         onClick={() => handleRemoveRow(row.id)}
@@ -415,23 +419,23 @@ export function AddTimeslotsSheet({
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
 
             <button
               type="button"
               onClick={handleAddRow}
-              className="mt-2.5 inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium"
+              className={`${rows.length > 0 ? 'mt-2.5 ' : ''}inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium`}
               style={{
                 backgroundColor: 'var(--accent-soft)',
                 color: 'var(--accent)',
               }}
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>{t.admin.addAnotherSlot}</span>
+              <span>{rows.length === 0 ? t.admin.addFirstSlot : t.admin.addAnotherSlot}</span>
             </button>
           </div>
 

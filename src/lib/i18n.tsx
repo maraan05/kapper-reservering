@@ -110,6 +110,7 @@ interface Translations {
     slotsLabel: string;
     startLabel: string;
     endLabel: string;
+    addFirstSlot: string;
     addAnotherSlot: string;
     saveSlots: (count: number) => string;
     saving: string;
@@ -239,6 +240,7 @@ const nl: Translations = {
     slotsLabel: 'Timeslots per datum',
     startLabel: 'Start',
     endLabel: 'Eind',
+    addFirstSlot: 'Timeslot toevoegen',
     addAnotherSlot: 'Nog een timeslot',
     saveSlots: (count) =>
       count === 0
@@ -373,6 +375,7 @@ const en: Translations = {
     slotsLabel: 'Timeslots per date',
     startLabel: 'Start',
     endLabel: 'End',
+    addFirstSlot: 'Add timeslot',
     addAnotherSlot: 'Add another timeslot',
     saveSlots: (count) =>
       count === 0
