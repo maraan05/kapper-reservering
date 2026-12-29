@@ -99,6 +99,93 @@
   transform: translateX(4px);
 }
 
+/* Landing hero with the studio photo */
+.studio-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.studio-hero-title {
+  color: var(--text-primary);
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+}
+
+.studio-hero-subtitle {
+  color: var(--text-secondary);
+}
+
+.studio-hero-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 24px;
+}
+
+@media (width < 64rem) {
+  .dark .studio-hero-photo {
+    filter: brightness(0.88);
+  }
+}
+
+@media (width >= 64rem) {
+  /* Fills the window below the 56px navbar, leaving a strip of the next section */
+  .studio-hero {
+    height: clamp(520px, calc(100dvh - 56px - 88px), min(920px, 78vw));
+    background-color: #1a1a1c;
+  }
+
+  .studio-hero-inner {
+    display: flex;
+    height: 100%;
+    /* Lines up with the navbar on laptops, moves outward on wide monitors to clear the chair */
+    max-width: clamp(64rem, 80vw, 100rem);
+    align-items: flex-end;
+    padding-block: 0 clamp(40px, 8vh, 72px);
+  }
+
+  .studio-hero-title {
+    max-width: 8.5em;
+    color: #ffffff;
+    font-size: clamp(54px, 3.4vw, 72px);
+  }
+
+  .studio-hero-subtitle {
+    max-width: 335px;
+    color: rgba(255, 255, 255, 0.88);
+    text-wrap: balance;
+  }
+
+  /*
+   * The vertical offset pins the floor just below the chair to the bottom edge,
+   * so the chair is never cut off at any window size.
+   */
+  .studio-hero-photo {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: 0 calc(100% + 26.3vw);
+  }
+
+  .studio-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      90deg,
+      rgba(12, 12, 14, 0.82),
+      rgba(12, 12, 14, 0.62) 32%,
+      rgba(12, 12, 14, 0) 62%
+    );
+  }
+}
+
 /* Horizontal snap scrollbars */
 .snap-strip {
   scroll-snap-type: x mandatory;

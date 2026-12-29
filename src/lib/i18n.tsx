@@ -14,6 +14,7 @@ interface Translations {
     heroTitle: string;
     heroSubtitle: string;
     heroCta: string;
+    heroImageAlt: string;
     galleryHeading: string;
     gallerySubtitle: string;
     galleryPlaceholderTag: string;
@@ -138,6 +139,7 @@ const nl: Translations = {
     heroSubtitle:
       'Plan in 30 seconden jouw knipbeurt. Geen account nodig: kies gelijk een datum en tijd.',
     heroCta: 'Afspraak maken',
+    heroImageAlt: "Andrea's studio met kappersstoel, grote spiegel en hoge ramen",
     galleryHeading: 'Recent werk',
     gallerySubtitle: 'Een indruk van recente knipbeurten. Tik op een foto om te vergroten.',
     galleryPlaceholderTag: 'Binnenkort echte foto',
@@ -273,6 +275,7 @@ const en: Translations = {
     heroSubtitle:
       'Book your haircut in 30 seconds. No account needed: pick a date and time right away.',
     heroCta: 'Book an appointment',
+    heroImageAlt: "Andrea's studio with a barber chair, large mirror and tall windows",
     galleryHeading: 'Recent work',
     gallerySubtitle: 'A look at recent cuts. Tap any photo to view larger.',
     galleryPlaceholderTag: 'Client photo coming soon',
